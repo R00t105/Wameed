@@ -7,10 +7,14 @@
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 a{color:inherit}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 20px;background:rgba(253,248,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.logo{font-size:26px;font-weight:900;text-decoration:none}
+.logo{font-size:26px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px;flex:none}
+.logo .spark{fill:var(--gold)}
+.logo .spark-sm{fill:var(--ink)}
 .topbar nav{display:flex;gap:16px;margin-inline-start:auto}
 .topbar nav a{text-decoration:none;color:var(--muted);font-weight:600}
-.wa-btn{background:var(--wa);color:#fff;text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:700}
+.wa-btn{background:var(--wa);color:#fff;text-decoration:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.wa-btn svg{width:24px;height:24px;fill:#fff}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:48px 20px;max-width:1100px;margin:0 auto}
 .eyebrow{color:var(--gold);font-weight:800;letter-spacing:.5px}
 h1{font-size:clamp(38px,6vw,62px);line-height:1.15;margin:8px 0}
@@ -23,12 +27,16 @@ h1 span{color:var(--gold)}
 .hero-stats div{display:flex;flex-direction:column}
 .hero-stats strong{font-size:20px}
 .hero-stats span{color:var(--muted);font-size:13px}
-.hero-art{display:flex;gap:14px;align-items:flex-end;justify-content:center;min-height:300px}
-.mirror{display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;font-weight:800;color:#5b4a2f;
-  background:linear-gradient(160deg,#fdf6e3,#e9dcc3 55%,#cbb98f);border:6px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.14)}
-.mirror.arch{width:170px;height:280px;border-radius:90px 90px 14px 14px}
-.mirror.round{width:170px;height:170px;border-radius:50%}
-.mirror.wave{width:150px;height:230px;border-radius:46% 54% 52% 48% / 58% 56% 44% 42%}
+.hero-art{position:relative;min-height:420px}
+.hero-art .blob{position:absolute;right:2%;top:-3%;width:150px;height:150px;border:2px dashed var(--gold);border-radius:50%;opacity:.55}
+.mirror{position:absolute;overflow:hidden;border:6px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.16);background:#e9dcc3}
+.mirror img{width:100%;height:100%;object-fit:cover;display:block}
+.mirror span{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);padding:4px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#5b4a2f;white-space:nowrap}
+.mirror.arch{left:18%;top:0;width:58%;aspect-ratio:3/4.1;border-radius:999px 999px 14px 14px}
+.mirror.round{left:0;bottom:2%;width:42%;aspect-ratio:1;border-radius:50%;border-width:5px;z-index:2}
+.mirror.wave{right:0;top:38%;width:32%;aspect-ratio:3/4;border-radius:46% 54% 52% 48% / 58% 56% 44% 42%;border-width:5px;transform:rotate(5deg);z-index:3}
+.hero-art .tag{position:absolute;left:2%;top:10%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.10);padding:8px 14px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;z-index:4}
+.hero-art .tag i{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
 .marquee{overflow:hidden;white-space:nowrap;background:var(--ink);color:var(--gold2);padding:10px 0;font-weight:800;direction:ltr}
 .marquee span{display:inline-block;animation:scroll 22s linear infinite}
 @keyframes scroll{to{transform:translateX(-50%)}}
@@ -75,11 +83,9 @@ form input,form textarea,form select{width:100%;padding:11px 12px;border:1.5px s
 .submit-wa{width:100%;background:var(--wa);color:#fff;border:0;padding:14px;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}
 @media (max-width:760px){
   .hero{grid-template-columns:1fr;padding-top:28px}
-  .hero-art{min-height:220px}
+  .hero-art{min-height:330px}
   .mirror.arch{width:130px;height:210px}.mirror.round{width:130px;height:130px}.mirror.wave{width:115px;height:180px}
   .topbar nav{display:none}
   .gallery img{height:260px}
 }
 
-.setup-notice{background:#fff3d6;border:1.5px solid #c89b3c;color:#5b4a2f;border-radius:14px;padding:14px 18px;max-width:1100px;margin:18px auto 0;line-height:1.7;font-weight:600}
-.setup-notice[hidden]{display:none}

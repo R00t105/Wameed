@@ -1,21 +1,12 @@
-// Public storefront logic — Supabase version (no server of our own).
-// Reads products + WhatsApp number from Supabase with the anon key.
-// Writes are blocked for visitors by Row Level Security: only the admin
-// account listed in the `admins` table can insert / update / delete.
+// Public storefront logic.
 let products = [];
 let allProducts = [];
-let whatsappNumber = '201028950440';
+let whatsappNumber = '201080908274';
 let activeCategory = '';
 let supabaseClient = null;
+const DEFAULT_EMPTY_TEXT = 'مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.';
 
 const fmt = (n) => Number(n).toLocaleString('ar-EG') + ' جنيه';
-
-function showSetupNotice(message) {
-  const el = document.getElementById('setupNotice');
-  if (!el) return;
-  el.textContent = message;
-  el.hidden = false;
-}
 
 function getSupabase() {
   if (supabaseClient) return supabaseClient;
@@ -23,11 +14,11 @@ function getSupabase() {
   const url = String(cfg.url || '');
   const key = String(cfg.anonKey || '');
   if (!url || !key || url.includes('YOUR_PROJECT_REF') || key.includes('YOUR_ANON')) {
-    showSetupNotice('الموقع لسه متربطش بـ Supabase: املا SUPABASE_URL و SUPABASE_ANON_KEY في ملف config.js زي ما هو مشروح في README، وبعدين اعمل redeploy.');
+    console.error('Supabase is not configured: SUPABASE_CONFIG is missing or still has placeholder values.');
     return null;
   }
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-    showSetupNotice('مكتبة Supabase متحملتش، اتأكد إن عندك اتصال بالإنترنت وحدّث الصفحة.');
+    console.error('Supabase library failed to load.');
     return null;
   }
   supabaseClient = window.supabase.createClient(url, key);
@@ -43,13 +34,12 @@ async function loadSettings() {
       .eq('key', 'whatsapp_number')
       .maybeSingle();
     if (error) {
-      showSetupNotice('مش قادر أقرا إعدادات واتساب من Supabase: ' + error.message + ' — اتأكد إنك نفذت ملف supabase.sql في الـ SQL Editor.');
+      console.error('Failed to load WhatsApp settings:', error);
     } else if (data && data.value) {
       whatsappNumber = String(data.value).replace(/\D/g, '');
     }
   }
   document.getElementById('headerWa').href = `https://wa.me/${whatsappNumber}`;
-  document.getElementById('headerWa').textContent = 'واتساب: 0' + whatsappNumber.replace(/^20/, '');
   document.getElementById('footerWa').href = `https://wa.me/${whatsappNumber}`;
   document.getElementById('footerWa').textContent = '0' + whatsappNumber.replace(/^20/, '');
 }
@@ -62,9 +52,11 @@ async function loadAllProducts() {
     .select('id,name,price,size,shape,frame,description,category,images')
     .order('id', { ascending: true });
   if (error) {
-    showSetupNotice('مش قادر أقرا المنتجات من Supabase: ' + error.message + ' — اتأكد إنك نفذت ملف supabase.sql، وإن جدول products موجود والـ RLS بتسمح بالقراءة للعامة.');
+    console.error('Failed to load products:', error);
+    document.getElementById('empty').textContent = 'تعذّر تحميل المنتجات حاليًا، حاول مرة أخرى لاحقًا.';
     allProducts = [];
   } else {
+    document.getElementById('empty').textContent = DEFAULT_EMPTY_TEXT;
     allProducts = (data || []).map((p) => ({ ...p, price: Number(p.price), images: Array.isArray(p.images) ? p.images : [] }));
   }
   loadProducts();

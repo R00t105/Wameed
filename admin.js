@@ -1,17 +1,5 @@
-// Admin dashboard — Supabase version.
-// Login: Supabase Auth (email + password, created in the Supabase dashboard).
-// Authorisation: the signed-in user must have a row in the public `admins`
-// table; Row Level Security enforces the same check on every write, so a
-// visitor can never write even if they call Supabase directly.
-// Session is kept by the Supabase client (localStorage), not by our own token.
+// Admin dashboard.
 let supabaseClient = null;
-
-function showSetupNotice(message) {
-  const el = document.getElementById('setupNotice');
-  if (!el) return;
-  el.textContent = message;
-  el.hidden = false;
-}
 
 function getSupabase() {
   if (supabaseClient) return supabaseClient;
@@ -19,11 +7,11 @@ function getSupabase() {
   const url = String(cfg.url || '');
   const key = String(cfg.anonKey || '');
   if (!url || !key || url.includes('YOUR_PROJECT_REF') || key.includes('YOUR_ANON')) {
-    showSetupNotice('اللوحة لسه متربطتش بـ Supabase: املا SUPABASE_URL و SUPABASE_ANON_KEY في ملف config.js زي ما هو مشروح في README، وبعدين اعمل redeploy.');
+    console.error('Supabase is not configured: SUPABASE_CONFIG is missing or still has placeholder values.');
     return null;
   }
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-    showSetupNotice('مكتبة Supabase متحملتش، اتأكد إن عندك اتصال بالإنترنت وحدّث الصفحة.');
+    console.error('Supabase library failed to load.');
     return null;
   }
   supabaseClient = window.supabase.createClient(url, key);
@@ -50,8 +38,14 @@ async function requireAdmin(client, user) {
     .select('user_id')
     .eq('user_id', user.id)
     .maybeSingle();
-  if (error) throw new Error('مش قادر أتحقق إن الحساب ده أدمن: ' + error.message);
-  if (!data) throw new Error('الحساب ده مسجّل دخول بس مش أدمن. نفّذ ملف admin-setup.sql بالإيميل بتاعك في الـ SQL Editor، وبعدين جرّب تاني.');
+  if (error) {
+    console.error('Failed to check admin status:', error);
+    throw new Error('تعذّر التحقق من صلاحيات الحساب، حاول مرة أخرى لاحقًا.');
+  }
+  if (!data) {
+    console.error('Signed-in user has no row in the admins table.');
+    throw new Error('هذا الحساب غير مصرّح له بإدارة المتجر.');
+  }
 }
 
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -61,13 +55,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   err.hidden = true;
   try {
     const client = getSupabase();
-    if (!client) throw new Error('Supabase مش متربط، شوف التنبيه فوق.');
+    if (!client) throw new Error('تعذّر الاتصال بالخدمة، حاول مرة أخرى لاحقًا.');
     const { data, error } = await client.auth.signInWithPassword({
       email: String(f.get('email')).trim(),
       password: String(f.get('password')),
     });
-    if (error) throw new Error('بيانات الدخول غلط، أو الحساب لسه متعملش في Supabase.');
-    if (!data.user) throw new Error('بيانات الدخول غلط.');
+    if (error) throw new Error('بيانات الدخول غير صحيحة.');
+    if (!data.user) throw new Error('بيانات الدخول غير صحيحة.');
     await requireAdmin(client, data.user);
     showDash(data.user.email);
     await loadAll();
@@ -92,7 +86,10 @@ async function loadSettings() {
     .select('value')
     .eq('key', 'whatsapp_number')
     .maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error('Failed to load settings:', error);
+    throw new Error('تعذّر تحميل الإعدادات، حاول مرة أخرى لاحقًا.');
+  }
   document.querySelector('#settingsForm [name=whatsapp_number]').value = (data && data.value) || '';
 }
 
@@ -103,11 +100,14 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
   try {
     const client = getSupabase();
     const number = String(f.get('whatsapp_number') || '').replace(/\D/g, '');
-    if (number.length < 10 || number.length > 15) throw new Error('الرقم لازم يكون 10–15 رقم بالكود الدولي، مثال: 201028950440');
+    if (number.length < 10 || number.length > 15) throw new Error('الرقم لازم يكون 10–15 رقم بالكود الدولي، مثال: 201080908274');
     const { error } = await client
       .from('settings')
       .upsert({ key: 'whatsapp_number', value: number }, { onConflict: 'key' });
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error('Failed to save settings:', error);
+      throw new Error('تعذّر حفظ الرقم، حاول مرة أخرى.');
+    }
     msg.textContent = 'تم الحفظ: ' + number;
   } catch (ex) { msg.textContent = ex.message; }
 });
@@ -120,7 +120,10 @@ async function loadProducts() {
     .from('products')
     .select('id,name,price,size,shape,frame,description,category,images')
     .order('id', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error('Failed to load products:', error);
+    throw new Error('تعذّر تحميل المنتجات، حاول مرة أخرى لاحقًا.');
+  }
   const list = (data || []).map((p) => ({ ...p, price: Number(p.price), images: Array.isArray(p.images) ? p.images : [] }));
   document.getElementById('count').textContent = list.length;
   document.getElementById('list').innerHTML = list.map((p) => `
@@ -136,7 +139,7 @@ async function loadProducts() {
   document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
     if (!confirm('متأكد إنك عاوز تمسح المنتج ده؟')) return;
     const { error: delError } = await client.from('products').delete().eq('id', Number(b.dataset.del));
-    if (delError) { alert(delError.message); return; }
+    if (delError) { console.error('Failed to delete product:', delError); alert('تعذّر حذف المنتج، حاول مرة أخرى.'); return; }
     await loadProducts();
   });
   return list;
@@ -149,7 +152,7 @@ async function startEdit(id) {
     .select('*')
     .eq('id', id)
     .single();
-  if (error || !p) { alert(error ? error.message : 'المنتج مش موجود'); return; }
+  if (error || !p) { console.error('Failed to load product for editing:', error); alert('تعذّر تحميل المنتج، حاول مرة أخرى.'); return; }
   editingId = id;
   const f = document.getElementById('productForm');
   f.name.value = p.name; f.price.value = p.price; f.size.value = p.size;
@@ -181,7 +184,10 @@ async function uploadImage(client, file) {
     upsert: false,
     contentType: file.type,
   });
-  if (error) throw new Error('فشل رفع الصورة: ' + error.message + ' — اتأكد إن bucket اسمه product-images موجود و public، وإن سياسات الـ Storage اتنفذت من supabase.sql.');
+  if (error) {
+    console.error('Failed to upload image:', error);
+    throw new Error('تعذّر رفع الصورة، حاول مرة أخرى.');
+  }
   const { data } = client.storage.from('product-images').getPublicUrl(path);
   return data.publicUrl;
 }
@@ -223,7 +229,10 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
     } else {
       ({ error } = await client.from('products').insert(payload));
     }
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error('Failed to save product:', error);
+      throw new Error('تعذّر حفظ المنتج، حاول مرة أخرى.');
+    }
     document.getElementById('cancelEdit').click();
     await loadProducts();
   } catch (ex) {
@@ -233,7 +242,7 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
 
 async function loadAll() { await loadSettings(); await loadProducts(); }
 
-// On load: if a Supabase session exists and the user is an admin, open the
+// On load: if a session exists and the user is an admin, open the
 // dashboard, else show login.
 (async () => {
   const client = getSupabase();

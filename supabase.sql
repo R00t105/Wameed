@@ -136,9 +136,9 @@ create policy "Admin delete product images"
   );
 
 -- ------------------------- seed data -------------------------
--- WhatsApp number: 01028950440 with Egypt code 20, no leading zero, no +.
+-- WhatsApp number: 01080908274 with Egypt code 20, no leading zero, no +.
 insert into public.settings (key, value)
-values ('whatsapp_number', '201028950440')
+values ('whatsapp_number', '201080908274')
 on conflict (key) do nothing;
 
 -- 6 starter mirrors, seeded only when the table is empty.
