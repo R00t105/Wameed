@@ -76,3 +76,46 @@ form > button{margin-top:18px}
 .item .actions .del{background:var(--danger);color:#fff}
 
 code{direction:ltr;unicode-bidi:isolate}
+
+@media (max-width:760px){
+  body{overflow-x:clip}
+  .wrap{padding:20px 14px 32px}
+  .wrap h1{font-size:26px;line-height:1.35}
+  .admin-top{gap:10px}
+  .admin-actions{gap:8px}
+  #themeBtn{width:44px;height:44px}
+  .view-site{padding:10px 16px;font-size:14px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+  #loginForm button{width:100%;min-height:48px}
+  .card{padding:20px 16px;margin:20px 0;border-radius:14px}
+  /* Tabs stay in one swipeable row instead of wrapping awkwardly. */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;white-space:nowrap;padding:12px 14px;font-size:15px;min-height:44px}
+  .panel .card{margin-top:18px}
+  .dash-head{gap:10px}
+  .dash-head p{overflow-wrap:anywhere;flex:1 1 100%}
+  #logoutBtn{white-space:nowrap;min-height:44px}
+  .list-head{gap:10px}
+  #addBtn{white-space:nowrap;min-height:46px}
+  .size-row{gap:12px}
+  .rates-grid{grid-template-columns:1fr;gap:2px 0}
+  .rates-grid label{margin-top:16px}
+  .item{flex-direction:column;align-items:stretch;gap:12px;padding:18px 0}
+  .item img{width:100%;height:170px}
+  .item .info{min-width:0}
+  .item .actions{width:100%}
+  .item .actions button{flex:1;min-height:44px;padding:12px 8px;white-space:nowrap}
+  .form-actions button{flex:1;min-height:48px}
+  .form-img{width:calc((100% - 24px)/3)}
+  .form-img img{width:100%;height:76px}
+  .form-img-actions button{min-height:44px;padding:8px 4px;font-size:12px;flex:1}
+  .cover-badge{font-size:11px}
+  button{min-height:44px}
+  input[type=file]{padding:10px 12px}
+}
+@media (max-width:430px){
+  .wrap{padding:18px 12px 28px}
+  .card{padding:18px 14px}
+  .form-img{width:calc((100% - 16px)/3)}
+  .form-images{gap:8px}
+}
