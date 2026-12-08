@@ -29,6 +29,7 @@ html.dark .theme-btn .icon-sun{display:block}
 html.dark .theme-btn .icon-moon{display:none}
 .wa-btn{background:var(--wa);color:#fff;text-decoration:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .wa-btn svg{width:24px;height:24px;fill:#fff}
+.topbar-actions{display:flex;gap:20px;align-items:center;flex:none}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:48px 20px;max-width:1100px;margin:0 auto}
 .eyebrow{color:var(--gold);font-weight:800;letter-spacing:.5px}
 h1{font-size:clamp(38px,6vw,62px);line-height:1.15;margin:8px 0}
@@ -123,10 +124,12 @@ form input,form textarea,form select{width:100%;padding:12px 14px;border:1.5px s
 .qty-row{display:flex;align-items:center;gap:10px}
 .qty-row button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
 .submit-wa{width:100%;background:var(--wa);color:#fff;border:0;padding:14px;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}
-/* Centered layout on phones and tablets (up to 1024px); desktop stays as-is. */
+/* Centered layout on phones and tablets (up to 1024px); desktop stays as-is.
+   Header and footer stay in their original layout (not centered) per owner request. */
 @media (max-width:1024px){
-  .topbar{justify-content:center}
-  .topbar nav{margin-inline-start:0}
+  .topbar{justify-content:space-between;flex-wrap:nowrap}
+  .logo{white-space:nowrap}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:24px}
   .hero-text{text-align:center}
   .hero-actions{justify-content:center}
   .hero-stats{justify-content:center;text-align:center}
@@ -135,13 +138,12 @@ form input,form textarea,form select{width:100%;padding:12px 14px;border:1.5px s
   .howto ol{list-style-position:inside;padding-inline-start:0}
   .filters{justify-content:center}
   .card{text-align:center}
-  .footer-grid{text-align:center}
-  .footer-brand p{margin-inline:auto}
   #modalBody h2,#modalBody h3{text-align:center}
 }
 @media (max-width:760px){
   body{overflow-x:clip}
   .topbar{gap:10px;padding:10px 14px}
+  .topbar-actions{gap:10px}
   .logo{font-size:22px}
   .theme-btn,.wa-btn{width:44px;height:44px}
   .topbar nav{display:none}
@@ -180,6 +182,7 @@ form input,form textarea,form select{width:100%;padding:12px 14px;border:1.5px s
   .filter-clear{min-height:44px}
   .footer-grid{grid-template-columns:1fr;padding:32px 16px 8px;gap:26px}
   .footer-brand p{max-width:none}
+  .footer-contact{display:flex;flex-direction:column;align-items:flex-start}
   .footer-links a{padding:7px 0}
   .wa-pill,.tiktok-pill{min-height:44px;max-width:100%}
   .footer-bottom{padding:16px;font-size:13px;line-height:1.7}
