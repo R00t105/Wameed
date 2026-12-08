@@ -5,6 +5,10 @@ let whatsappNumber = '201080908274';
 let activeCategory = '';
 let supabaseClient = null;
 const DEFAULT_EMPTY_TEXT = 'مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.';
+const HOME_LIMIT = 3;
+// The products page (products.html) shows everything with search + filters;
+// the homepage shows only the first few, with a button to the products page.
+const isProductsPage = /(^|\/)products(\.html)?$/.test(location.pathname) || !!document.getElementById('search');
 
 const fmt = (n) => Number(n).toLocaleString('ar-EG') + ' جنيه';
 
@@ -64,7 +68,8 @@ async function loadAllProducts() {
 }
 
 function loadProducts() {
-  const search = document.getElementById('search').value.trim().toLowerCase();
+  const searchEl = document.getElementById('search');
+  const search = searchEl ? searchEl.value.trim().toLowerCase() : '';
   let list = allProducts.slice();
   if (activeCategory) list = list.filter((p) => p.category === activeCategory);
   if (search) {
@@ -72,13 +77,15 @@ function loadProducts() {
       [p.name, p.description, p.size, p.shape, p.frame, p.category]
         .join(' ').toLowerCase().includes(search));
   }
+  if (!isProductsPage) list = list.slice(0, HOME_LIMIT);
   products = list;
   render(list);
 }
 
 function render(list) {
   const grid = document.getElementById('grid');
-  document.getElementById('statCount').textContent = allProducts.length || list.length;
+  const stat = document.getElementById('statCount');
+  if (stat) stat.textContent = allProducts.length || list.length;
   document.getElementById('empty').hidden = list.length > 0;
   grid.innerHTML = list.map((p) => `
     <article class="card" data-id="${p.id}" tabindex="0">
@@ -103,16 +110,20 @@ function escapeHtml(s) {
 }
 
 function loadCategories() {
-  const cats = [...new Set(allProducts.map((p) => p.category).filter(Boolean))];
   const chips = document.getElementById('chips');
-  chips.innerHTML = '<button class="chip active" data-cat="">الكل</button>' +
-    cats.map((c) => `<button class="chip" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+  if (!chips) return;
+  const cats = [...new Set(allProducts.map((p) => p.category).filter(Boolean))];
+  const wanted = new URLSearchParams(location.search).get('cat') || '';
+  if (wanted && cats.includes(wanted)) activeCategory = wanted;
+  chips.innerHTML = `<button class="chip${activeCategory ? '' : ' active'}" data-cat="">الكل</button>` +
+    cats.map((c) => `<button class="chip${c === activeCategory ? ' active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
   chips.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
     chips.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
     b.classList.add('active');
     activeCategory = b.dataset.cat;
     loadProducts();
   }));
+  if (activeCategory) loadProducts();
 }
 
 function openProduct(id) {
@@ -187,11 +198,8 @@ function openProduct(id) {
 document.getElementById('modalClose').addEventListener('click', () => { document.getElementById('modal').hidden = true; });
 document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') e.target.hidden = true; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('modal').hidden = true; });
-document.getElementById('search').addEventListener('input', () => loadProducts());
-document.querySelectorAll('[data-category-link]').forEach((a) => a.addEventListener('click', () => {
-  activeCategory = a.dataset.categoryLink;
-  loadProducts();
-}));
+const searchEl = document.getElementById('search');
+if (searchEl) searchEl.addEventListener('input', () => loadProducts());
 
 (async () => {
   await loadSettings();

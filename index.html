@@ -20,7 +20,7 @@
 </header>
 
 <main>
-  <!-- Creative hero: arched + round mirror shapes, marquee strip -->
+  <!-- Creative hero: arched + round mirror shapes -->
   <section class="hero">
     <div class="hero-text">
       <p class="eyebrow">مرايات معمولة بحب في مصر</p>
@@ -28,7 +28,7 @@
       <p class="hero-sub">قوس، دائرية، موجة، وحمام — اختار الشكل اللي شبهك، واطلبها في دقيقة من واتساب.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="#products">شوف المرايات ↓</a>
-        <a class="btn-ghost" href="#products" data-category-link="قوس">مرايات القوس</a>
+        <a class="btn-ghost" href="products.html?cat=قوس">مرايات القوس</a>
       </div>
       <div class="hero-stats">
         <div><strong id="statCount">—</strong><span>مراية في الكتالوج</span></div>
@@ -45,21 +45,15 @@
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><span>قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦ قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦&nbsp;</span><span>قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦ قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦&nbsp;</span></div>
 
   <section id="products" class="catalog">
     <div class="section-head">
       <h2>المرايات</h2>
       <p>دوس على أي مراية عشان تشوف صورها ومواصفاتها وتطلبها.</p>
     </div>
-    <div class="filters">
-      <input id="search" type="search" placeholder="دوّر على مراية… (مثال: قوس، LED)">
-      <div class="chips" id="chips">
-        <button class="chip active" data-cat="">الكل</button>
-      </div>
-    </div>
     <div id="grid" class="grid"></div>
     <p id="empty" class="empty" hidden>مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.</p>
+    <div class="show-more-wrap"><a class="btn-primary" href="products.html">عرض المزيد ←</a></div>
   </section>
 
   <section id="why" class="why">
