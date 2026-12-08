@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f1ec;color:#241a12}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px}
+.muted{color:#7a6a58}
+.card{background:#fff;border:1px solid #eadfd0;border-radius:16px;padding:20px;margin:16px 0}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;padding:11px 12px;border:1.5px solid #e0d5c3;border-radius:10px;font-size:16px;font-family:inherit}
+button{background:#241a12;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:800;cursor:pointer}
+button.secondary{background:#eee7da;color:#241a12}
+.error{color:#b00020;font-weight:700}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.item{display:flex;gap:14px;align-items:center;border-top:1px solid #eee;padding:12px 0;flex-wrap:wrap}
+.item img{width:90px;height:70px;object-fit:cover;border-radius:10px;background:#eee}
+.item .info{flex:1;min-width:200px}
+.item h3{margin:0}
+.item p{margin:4px 0;color:#7a6a58}
+.item .actions{display:flex;gap:8px}
+.item .actions .del{background:#b00020}
+
+.setup-notice{background:#fff3d6;border:1.5px solid #c89b3c;color:#5b4a2f;border-radius:12px;padding:12px 16px;line-height:1.7;font-weight:600}
+.setup-notice[hidden]{display:none}
+code{direction:ltr;unicode-bidi:isolate}

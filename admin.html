@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم الأدمن — مرايات</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>لوحة تحكم الأدمن</h1>
+  <p class="muted">الصفحة دي للأدمن بس، ومش مربوطة من الموقع العام. الدخول بحساب Supabase Auth اللي عملته من لوحة Supabase، وبعدين لازم يكون الحساب متسجّل في جدول <code>admins</code> (شوف README خطوة ٣).</p>
+  <p id="setupNotice" class="setup-notice" hidden></p>
+
+  <section id="loginBox" class="card">
+    <h2>تسجيل الدخول</h2>
+    <form id="loginForm">
+      <label>البريد الإلكتروني <input type="email" name="email" required dir="ltr" placeholder="admin@example.com"></label>
+      <label>كلمة المرور <input type="password" name="password" required></label>
+      <p class="error" id="loginError" hidden></p>
+      <button type="submit">دخول</button>
+    </form>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="dash-head">
+      <p>مسجّل دخول باسم: <strong id="adminEmail"></strong></p>
+      <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+    </div>
+
+    <section class="card">
+      <h2>إعدادات واتساب</h2>
+      <form id="settingsForm">
+        <label>رقم الواتساب (بالكود الدولي، من غير +)
+          <input name="whatsapp_number" required inputmode="numeric" placeholder="201028950440">
+        </label>
+        <button type="submit">حفظ الرقم</button>
+        <span id="settingsMsg"></span>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="formTitle">إضافة مراية جديدة</h2>
+      <form id="productForm">
+        <input type="hidden" name="id">
+        <label>الاسم <input name="name" required></label>
+        <label>السعر (جنيه) <input name="price" type="number" min="1" step="0.01" required></label>
+        <label>المقاس <input name="size" required placeholder="مثال: 120 × 80 سم"></label>
+        <label>الشكل <input name="shape" placeholder="قوس / دائرية / مستطيلة"></label>
+        <label>الإطار <input name="frame" placeholder="ذهبي / خشب / بدون إطار"></label>
+        <label>التصنيف <input name="category" placeholder="قوس"></label>
+        <label>الوصف <textarea name="description" rows="3"></textarea></label>
+        <label>روابط الصور (رابط في كل سطر)
+          <textarea name="images" rows="3" dir="ltr" placeholder="https://..."></textarea>
+        </label>
+        <label>أو ارفع صورة من جهازك (jpg / png / webp / gif، لحد 5 ميجا)
+          <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+        </label>
+        <p class="muted" id="uploadMsg"></p>
+        <button type="submit" id="saveBtn">إضافة المنتج</button>
+        <button type="button" id="cancelEdit" class="secondary" hidden>إلغاء التعديل</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>المنتجات (<span id="count">0</span>)</h2>
+      <div id="list"></div>
+    </section>
+  </section>
+</main>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>

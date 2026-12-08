@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرايات | مرايات تعكس بيتك أحلى</title>
+<meta name="description" content="مرايات مودرن بتصاميم قوس ودائرية وموجة — اطلب من واتساب ويوصلك لحد البيت.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="/">✦ مرايات</a>
+  <nav>
+    <a href="#products">المنتجات</a>
+    <a href="#why">ليه إحنا؟</a>
+    <a href="#order-help">إزاي تطلب؟</a>
+  </nav>
+  <a class="wa-btn" id="headerWa" href="#" target="_blank" rel="noopener">واتساب</a>
+</header>
+
+<main>
+  <p id="setupNotice" class="setup-notice" hidden></p>
+
+  <!-- Creative hero: arched + round mirror shapes, marquee strip -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">مرايات معمولة بحب في مصر</p>
+      <h1>مراية مش بس<br>بتعكس وشّك،<br><span>بتعكس بيتك.</span></h1>
+      <p class="hero-sub">قوس، دائرية، موجة، وحمام — اختار الشكل اللي شبهك، واطلبها في دقيقة من واتساب.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#products">شوف المرايات ↓</a>
+        <a class="btn-ghost" href="#products" data-category-link="قوس">مرايات القوس</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong id="statCount">—</strong><span>مراية في الكتالوج</span></div>
+        <div><strong>🚚</strong><span>توصيل لحد البيت</span></div>
+        <div><strong>💬</strong><span>الطلب من واتساب</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="mirror arch"><span>قوس</span></div>
+      <div class="mirror round"><span>دائرية</span></div>
+      <div class="mirror wave"><span>موجة</span></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><span>قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦ قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦&nbsp;</span><span>قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦ قوس ✦ دائرية ✦ موجة ✦ حمام ✦ أرضية ✦ إضاءة LED ✦&nbsp;</span></div>
+
+  <section id="products" class="catalog">
+    <div class="section-head">
+      <h2>المرايات</h2>
+      <p>دوس على أي مراية عشان تشوف صورها ومواصفاتها وتطلبها.</p>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="دوّر على مراية… (مثال: قوس، LED)">
+      <div class="chips" id="chips">
+        <button class="chip active" data-cat="">الكل</button>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden>مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.</p>
+  </section>
+
+  <section id="why" class="why">
+    <h2>ليه مراياتنا؟</h2>
+    <div class="why-grid">
+      <article><h3>🪞 زجاج نضيف</h3><p>انعكاس واضح من غير تشويش، وإطارات متقفلة كويس.</p></article>
+      <article><h3>📏 مقاسات حقيقية</h3><p>المقاس مكتوب على كل مراية، ومفيش مفاجآت عند الاستلام.</p></article>
+      <article><h3>💬 طلب في دقيقة</h3><p>بتملا الفورم والطلب بيوصلك جاهز على واتساب، من غير حساب ولا تسجيل.</p></article>
+    </div>
+  </section>
+
+  <section id="order-help" class="howto">
+    <h2>إزاي تطلب؟</h2>
+    <ol>
+      <li>اختار المراية اللي عجبتك ودوس عليها.</li>
+      <li>دوس «اطلب المراية دي» واملا الاسم والموبايل والعنوان والكمية.</li>
+      <li>دوس إرسال — واتساب هيفتح والطلب مكتوب وجاهز، ابعته وخلاص.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>مرايات — للطلب والاستفسار: <a id="footerWa" href="#" target="_blank" rel="noopener">واتساب</a></p>
+</footer>
+
+<!-- Product detail + order modal -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="إغلاق">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
