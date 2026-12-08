@@ -37,6 +37,10 @@ form > button{margin-top:18px}
 .list-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 .list-head h2{margin:0}
 .error{color:#b00020;font-weight:700;margin:14px 0 0;line-height:1.7}
+#ratesBtn{margin-top:16px}
+.rates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;margin-top:8px}
+.rates-grid label{margin-top:14px}
+#ratesMsg{line-height:1.7}
 #settingsMsg{display:block;margin-top:12px;line-height:1.7;min-height:1.4em}
 .dash-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #eadfd0;margin-bottom:4px}
 .dash-head p{margin:0;line-height:1.7}

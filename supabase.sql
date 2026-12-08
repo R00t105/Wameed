@@ -141,6 +141,12 @@ insert into public.settings (key, value)
 values ('whatsapp_number', '201080908274')
 on conflict (key) do nothing;
 
+-- Delivery price per governorate (EGP). 300 everywhere by default;
+-- the admin dashboard can change each one, stored as one JSON object.
+insert into public.settings (key, value)
+values ('delivery_rates', '{"القاهرة":300,"الجيزة":300,"القليوبية":300,"الإسكندرية":300,"البحيرة":300,"مطروح":300,"دمياط":300,"الدقهلية":300,"كفر الشيخ":300,"الغربية":300,"المنوفية":300,"الشرقية":300,"بورسعيد":300,"الإسماعيلية":300,"السويس":300,"الفيوم":300,"بني سويف":300,"المنيا":300,"أسيوط":300,"سوهاج":300,"قنا":300,"الأقصر":300,"أسوان":300,"البحر الأحمر":300,"الوادي الجديد":300,"شمال سيناء":300,"جنوب سيناء":300}')
+on conflict (key) do nothing;
+
 -- 6 starter mirrors, seeded only when the table is empty.
 -- Replace their photos from the dashboard with your real photos.
 insert into public.products (name, price, size, shape, frame, description, category, images)

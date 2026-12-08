@@ -96,12 +96,16 @@ footer{background:var(--ink);color:#f3e9d8;margin-top:20px}
 .specs strong{font-size:16px}
 form label{display:block;font-weight:700;margin:18px 0 0}
 form label:first-of-type{margin-top:4px}
-form label input,form label textarea{display:block;margin-top:7px}
+form label input,form label textarea,form label select{display:block;margin-top:7px}
+form label select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
 form input,form textarea,form select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
 #modalBody h2{margin:18px 0 4px}
 #modalBody h3{margin:24px 0 0}
 #modalBody hr{margin:22px 0 0;border:0;border-top:1px solid var(--line)}
 .total-line{font-size:20px;font-weight:900;margin:14px 0}
+.breakdown{margin:16px 0}
+.breakdown p{display:flex;justify-content:space-between;margin:6px 0}
+.breakdown .grand{font-weight:900;font-size:19px;border-top:1px dashed var(--line);padding-top:9px}
 .qty-row{display:flex;align-items:center;gap:10px}
 .qty-row button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
 .submit-wa{width:100%;background:var(--wa);color:#fff;border:0;padding:14px;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}

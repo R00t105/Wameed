@@ -42,6 +42,17 @@
         <button type="submit">حفظ الرقم</button>
         <span id="settingsMsg"></span>
       </form>
+      <button type="button" class="secondary" id="ratesBtn">أسعار التوصيل ←</button>
+    </section>
+
+    <section class="card" id="ratesCard" hidden>
+      <h2>أسعار التوصيل</h2>
+      <p class="muted">سعر التوصيل لكل محافظة بالجنيه، وبيتضاف على إجمالي الطلب في فورم الطلب.</p>
+      <div class="rates-grid" id="ratesGrid"></div>
+      <div class="form-actions">
+        <button type="button" id="ratesSaveBtn">حفظ الأسعار</button>
+        <span id="ratesMsg"></span>
+      </div>
     </section>
 
     <section class="card" id="formCard" hidden>

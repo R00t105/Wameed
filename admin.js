@@ -79,6 +79,50 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   showLogin();
 });
 
+const GOVERNORATES = ['القاهرة', 'الجيزة', 'القليوبية', 'الإسكندرية', 'البحيرة', 'مطروح', 'دمياط', 'الدقهلية', 'كفر الشيخ', 'الغربية', 'المنوفية', 'الشرقية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'شمال سيناء', 'جنوب سيناء'];
+let deliveryRates = {};
+
+// Delivery editor: one price input per governorate, 300 EGP by default.
+function buildRatesEditor() {
+  const grid = document.getElementById('ratesGrid');
+  if (!grid) return;
+  grid.innerHTML = GOVERNORATES.map((g) => {
+    const v = deliveryRates[g];
+    const val = (typeof v === 'number' && v >= 0) ? v : 300;
+    return `<label>${g} <input type="number" min="0" step="1" inputmode="numeric" data-gov="${g}" value="${val}"></label>`;
+  }).join('');
+}
+
+document.getElementById('ratesBtn').addEventListener('click', () => {
+  const card = document.getElementById('ratesCard');
+  card.hidden = false;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('ratesSaveBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('ratesMsg');
+  const rates = {};
+  let bad = null;
+  document.querySelectorAll('#ratesGrid input[data-gov]').forEach((inp) => {
+    const v = Number(inp.value);
+    if (inp.value === '' || Number.isNaN(v) || v < 0) { bad = inp.dataset.gov; return; }
+    rates[inp.dataset.gov] = v;
+  });
+  if (bad) { msg.textContent = `سعر التوصيل لمحافظة ${bad} لازم يكون رقم 0 أو أكتر.`; return; }
+  try {
+    const client = getSupabase();
+    const { error } = await client
+      .from('settings')
+      .upsert({ key: 'delivery_rates', value: JSON.stringify(rates) }, { onConflict: 'key' });
+    if (error) {
+      console.error('Failed to save delivery rates:', error);
+      throw new Error('تعذّر حفظ الأسعار، حاول مرة أخرى.');
+    }
+    deliveryRates = rates;
+    msg.textContent = 'تم حفظ أسعار التوصيل.';
+  } catch (ex) { msg.textContent = ex.message; }
+});
+
 async function loadSettings() {
   const client = getSupabase();
   const { data, error } = await client
@@ -91,6 +135,22 @@ async function loadSettings() {
     throw new Error('تعذّر تحميل الإعدادات، حاول مرة أخرى لاحقًا.');
   }
   document.querySelector('#settingsForm [name=whatsapp_number]').value = (data && data.value) || '';
+  const ratesRes = await client
+    .from('settings')
+    .select('value')
+    .eq('key', 'delivery_rates')
+    .maybeSingle();
+  if (ratesRes.error) {
+    console.error('Failed to load delivery rates:', ratesRes.error);
+  } else if (ratesRes.data && ratesRes.data.value) {
+    try {
+      const parsed = JSON.parse(ratesRes.data.value);
+      if (parsed && typeof parsed === 'object') deliveryRates = parsed;
+    } catch (e) {
+      console.error('Failed to parse delivery rates:', e);
+    }
+  }
+  buildRatesEditor();
 }
 
 document.getElementById('settingsForm').addEventListener('submit', async (e) => {

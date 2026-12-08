@@ -2,6 +2,14 @@
 let products = [];
 let allProducts = [];
 let whatsappNumber = '201080908274';
+let deliveryRates = {};
+const GOVERNORATES = ['القاهرة', 'الجيزة', 'القليوبية', 'الإسكندرية', 'البحيرة', 'مطروح', 'دمياط', 'الدقهلية', 'كفر الشيخ', 'الغربية', 'المنوفية', 'الشرقية', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'شمال سيناء', 'جنوب سيناء'];
+// Delivery is 300 EGP everywhere until the admin saves different rates.
+function deliveryFor(gov) {
+  if (!gov) return 0;
+  const v = deliveryRates[gov];
+  return (typeof v === 'number' && v >= 0) ? v : 300;
+}
 let selectedShapes = new Set();
 let supabaseClient = null;
 const DEFAULT_EMPTY_TEXT = 'مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.';
@@ -41,6 +49,21 @@ async function loadSettings() {
       console.error('Failed to load WhatsApp settings:', error);
     } else if (data && data.value) {
       whatsappNumber = String(data.value).replace(/\D/g, '');
+    }
+    const ratesRes = await client
+      .from('settings')
+      .select('value')
+      .eq('key', 'delivery_rates')
+      .maybeSingle();
+    if (ratesRes.error) {
+      console.error('Failed to load delivery rates:', ratesRes.error);
+    } else if (ratesRes.data && ratesRes.data.value) {
+      try {
+        const parsed = JSON.parse(ratesRes.data.value);
+        if (parsed && typeof parsed === 'object') deliveryRates = parsed;
+      } catch (e) {
+        console.error('Failed to parse delivery rates:', e);
+      }
     }
   }
   document.getElementById('headerWa').href = `https://wa.me/${whatsappNumber}`;
@@ -175,7 +198,12 @@ function openProduct(id) {
     <form id="orderForm">
       <label>الاسم <input name="name" required placeholder="اسمك بالكامل"></label>
       <label>الموبايل <input name="mobile" required inputmode="tel" placeholder="01xxxxxxxxx" pattern="[0-9+ ]{9,15}"></label>
-      <label>المحافظة <input name="governorate" required placeholder="مثال: القاهرة"></label>
+      <label>المحافظة
+        <select name="governorate" id="govSelect" required>
+          <option value="" disabled selected>اختار المحافظة</option>
+          ${GOVERNORATES.map((g) => `<option value="${g}">${g}</option>`).join('')}
+        </select>
+      </label>
       <label>العنوان <textarea name="address" required rows="2" placeholder="الشارع، رقم العمارة، الدور"></textarea></label>
       <label>الكمية</label>
       <div class="qty-row">
@@ -183,16 +211,27 @@ function openProduct(id) {
         <strong id="qtyVal">1</strong>
         <button type="button" id="qtyPlus">+</button>
       </div>
-      <p class="total-line">الإجمالي: <span id="totalVal">${fmt(p.price)}</span></p>
+      <div class="breakdown">
+        <p><span>سعر المنتجات</span><span id="subtotalVal">${fmt(p.price)}</span></p>
+        <p><span>التوصيل</span><span id="deliveryVal">—</span></p>
+        <p class="grand"><span>الإجمالي</span><span id="totalVal">${fmt(p.price)}</span></p>
+      </div>
       <button class="submit-wa" type="submit">إرسال الطلب على واتساب 💬</button>
     </form>`;
   modal.hidden = false;
 
   let qty = 1;
+  const govSelect = document.getElementById('govSelect');
   const updateTotal = () => {
     document.getElementById('qtyVal').textContent = qty;
-    document.getElementById('totalVal').textContent = fmt(p.price * qty);
+    const subtotal = p.price * qty;
+    const delivery = deliveryFor(govSelect.value);
+    document.getElementById('subtotalVal').textContent = fmt(subtotal);
+    document.getElementById('deliveryVal').textContent = govSelect.value ? fmt(delivery) : '—';
+    document.getElementById('totalVal').textContent = fmt(subtotal + delivery);
   };
+  govSelect.addEventListener('change', updateTotal);
+  updateTotal();
   document.getElementById('qtyMinus').onclick = () => { if (qty > 1) qty--; updateTotal(); };
   document.getElementById('qtyPlus').onclick = () => { qty++; updateTotal(); };
   body.querySelectorAll('.thumbs img').forEach((t) => t.addEventListener('click', () => {
@@ -203,17 +242,21 @@ function openProduct(id) {
   document.getElementById('orderForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const total = p.price * qty;
+    const gov = f.get('governorate');
+    const delivery = deliveryFor(gov);
+    const total = p.price * qty + delivery;
     const lines = [
       'طلب جديد من wameed 🪞',
       `المنتج: ${p.name}`,
       `المقاس: ${p.size}`,
       `الشكل: ${p.shape} — الإطار: ${p.frame}`,
       `الكمية: ${qty}`,
-      `السعر: ${fmt(p.price)} — الإجمالي: ${fmt(total)}`,
+      `سعر المنتجات: ${fmt(p.price * qty)}`,
+      `التوصيل (${gov}): ${fmt(delivery)}`,
+      `الإجمالي: ${fmt(total)}`,
       `الاسم: ${f.get('name')}`,
       `الموبايل: ${f.get('mobile')}`,
-      `المحافظة: ${f.get('governorate')}`,
+      `المحافظة: ${gov}`,
       `العنوان: ${f.get('address')}`,
     ];
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
