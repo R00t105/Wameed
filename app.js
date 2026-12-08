@@ -24,7 +24,7 @@ const fmt = (n) => Number(n).toLocaleString('ar-EG') + ' جنيه';
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  if (themeBtn) themeBtn.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  if (themeBtn) themeBtn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
   try { localStorage.setItem('wameed-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
 }
 applyTheme(document.documentElement.classList.contains('dark'));

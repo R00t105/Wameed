@@ -22,7 +22,11 @@ a{color:inherit}
 .logo .spark-sm{fill:var(--ink)}
 .topbar nav{display:flex;gap:16px;margin-inline-start:auto}
 .topbar nav a{text-decoration:none;color:var(--muted);font-weight:600}
-.theme-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px;font-family:inherit;flex:none}
+.theme-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:42px;height:42px;padding:0;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .icon-sun{display:none}
+html.dark .theme-btn .icon-sun{display:block}
+html.dark .theme-btn .icon-moon{display:none}
 .wa-btn{background:var(--wa);color:#fff;text-decoration:none;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .wa-btn svg{width:24px;height:24px;fill:#fff}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:48px 20px;max-width:1100px;margin:0 auto}

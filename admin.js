@@ -22,7 +22,7 @@ function getSupabase() {
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
-  themeBtn.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  themeBtn.setAttribute('aria-label', dark ? 'الوضع النهاري' : 'الوضع الليلي');
   try { localStorage.setItem('wameed-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
 }
 applyTheme(document.documentElement.classList.contains('dark'));

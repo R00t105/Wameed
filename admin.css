@@ -19,7 +19,11 @@ body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;backgroun
 .brand .spark-sm{fill:var(--ink)}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
 .admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#themeBtn{padding:9px 16px;border-radius:999px}
+#themeBtn{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+#themeBtn svg{width:20px;height:20px}
+#themeBtn .icon-sun{display:none}
+html.dark #themeBtn .icon-sun{display:block}
+html.dark #themeBtn .icon-moon{display:none}
 .view-site{text-decoration:none;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:8px 16px;background:var(--card);color:var(--ink)}
 .view-site:hover{background:var(--ink);color:var(--card)}
 .wrap{max-width:860px;margin:0 auto;padding:28px 16px 40px}
