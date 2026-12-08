@@ -123,6 +123,22 @@ form input,form textarea,form select{width:100%;padding:12px 14px;border:1.5px s
 .qty-row{display:flex;align-items:center;gap:10px}
 .qty-row button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
 .submit-wa{width:100%;background:var(--wa);color:#fff;border:0;padding:14px;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer;margin-top:8px}
+/* Centered layout on phones and tablets (up to 1024px); desktop stays as-is. */
+@media (max-width:1024px){
+  .topbar{justify-content:center}
+  .topbar nav{margin-inline-start:0}
+  .hero-text{text-align:center}
+  .hero-actions{justify-content:center}
+  .hero-stats{justify-content:center;text-align:center}
+  .hero-stats div{align-items:center}
+  .section-head,.why,.howto{text-align:center}
+  .howto ol{list-style-position:inside;padding-inline-start:0}
+  .filters{justify-content:center}
+  .card{text-align:center}
+  .footer-grid{text-align:center}
+  .footer-brand p{margin-inline:auto}
+  #modalBody h2,#modalBody h3{text-align:center}
+}
 @media (max-width:760px){
   body{overflow-x:clip}
   .topbar{gap:10px;padding:10px 14px}
