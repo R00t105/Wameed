@@ -113,6 +113,69 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
 });
 
 let editingId = null;
+let formImages = [];
+let originalSize = '';
+
+// Size is stored as one text column ("120 × 80 سم"), but the form edits
+// it as two numbers. Parse the stored text back into length/width when
+// editing; sizes that don't match (e.g. "قطر 80 سم") keep their original
+// text unless both numbers are filled in.
+function parseSize(size) {
+  const m = String(size || '').match(/(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/);
+  return m ? { length: m[1], width: m[2] } : null;
+}
+function updateSizePreview() {
+  const f = document.getElementById('productForm');
+  const length = String(f.length_cm.value || '').trim();
+  const width = String(f.width_cm.value || '').trim();
+  document.getElementById('sizePreview').textContent =
+    (length && width) ? `${length} × ${width} سم` : (originalSize || '—');
+}
+function renderFormImages() {
+  const box = document.getElementById('formImages');
+  box.innerHTML = formImages.map((src, i) => `
+    <figure class="form-img">
+      <img src="${escapeHtml(src)}" alt="" onerror="this.src='https://placehold.co/200x140?text=Mirror'">
+      ${i === 0 ? '<figcaption class="cover-badge">الرئيسية</figcaption>' : ''}
+      <div class="form-img-actions">
+        ${i === 0 ? '' : `<button type="button" data-cover="${i}">خليها الرئيسية</button>`}
+        <button type="button" class="del" data-remove="${i}" aria-label="حذف الصورة">✕</button>
+      </div>
+    </figure>`).join('');
+  box.querySelectorAll('[data-cover]').forEach((b) => b.onclick = () => {
+    const [src] = formImages.splice(Number(b.dataset.cover), 1);
+    formImages.unshift(src);
+    renderFormImages();
+  });
+  box.querySelectorAll('[data-remove]').forEach((b) => b.onclick = () => {
+    formImages.splice(Number(b.dataset.remove), 1);
+    renderFormImages();
+  });
+}
+function showForm() {
+  document.getElementById('formCard').hidden = false;
+  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function hideForm() {
+  editingId = null;
+  originalSize = '';
+  formImages = [];
+  renderFormImages();
+  document.getElementById('productForm').reset();
+  document.getElementById('uploadMsg').textContent = '';
+  document.getElementById('formTitle').textContent = 'إضافة مراية جديدة';
+  document.getElementById('saveBtn').textContent = 'إضافة المنتج';
+  updateSizePreview();
+  document.getElementById('formCard').hidden = true;
+}
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  hideForm();
+  showForm();
+  document.querySelector('#productForm [name=name]').focus();
+});
+document.getElementById('productForm').length_cm.addEventListener('input', updateSizePreview);
+document.getElementById('productForm').width_cm.addEventListener('input', updateSizePreview);
 
 async function loadProducts() {
   const client = getSupabase();
@@ -129,7 +192,7 @@ async function loadProducts() {
   document.getElementById('list').innerHTML = list.map((p) => `
     <div class="item">
       <img src="${escapeHtml(p.images[0] || '')}" alt="" onerror="this.src='https://placehold.co/200x140?text=Mirror'">
-      <div class="info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.size)} · ${escapeHtml(p.price)} جنيه · ${escapeHtml(p.category)}</p></div>
+      <div class="info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.size)} · ${escapeHtml(p.price)} جنيه · ${escapeHtml(p.category)} · ${p.images.length} صورة</p></div>
       <div class="actions">
         <button data-edit="${p.id}">تعديل</button>
         <button class="del" data-del="${p.id}">مسح</button>
@@ -154,23 +217,42 @@ async function startEdit(id) {
     .single();
   if (error || !p) { console.error('Failed to load product for editing:', error); alert('تعذّر تحميل المنتج، حاول مرة أخرى.'); return; }
   editingId = id;
+  originalSize = p.size || '';
+  const parsed = parseSize(p.size);
   const f = document.getElementById('productForm');
-  f.name.value = p.name; f.price.value = p.price; f.size.value = p.size;
+  f.name.value = p.name; f.price.value = p.price;
+  f.length_cm.value = parsed ? parsed.length : '';
+  f.width_cm.value = parsed ? parsed.width : '';
   f.shape.value = p.shape || ''; f.frame.value = p.frame || ''; f.category.value = p.category || '';
-  f.description.value = p.description || ''; f.images.value = (Array.isArray(p.images) ? p.images : []).join('\n');
+  f.description.value = p.description || ''; f.images.value = '';
+  formImages = Array.isArray(p.images) ? p.images.slice() : [];
+  renderFormImages();
+  updateSizePreview();
   document.getElementById('formTitle').textContent = 'تعديل: ' + p.name;
   document.getElementById('saveBtn').textContent = 'حفظ التعديلات';
-  document.getElementById('cancelEdit').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showForm();
 }
 
-document.getElementById('cancelEdit').addEventListener('click', () => {
-  editingId = null;
-  document.getElementById('productForm').reset();
-  document.getElementById('uploadMsg').textContent = '';
-  document.getElementById('formTitle').textContent = 'إضافة مراية جديدة';
-  document.getElementById('saveBtn').textContent = 'إضافة المنتج';
-  document.getElementById('cancelEdit').hidden = true;
+document.getElementById('cancelEdit').addEventListener('click', hideForm);
+
+document.getElementById('imageFile').addEventListener('change', async (e) => {
+  const client = getSupabase();
+  const msg = document.getElementById('uploadMsg');
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  if (!client) { msg.textContent = 'تعذّر الاتصال بالخدمة، حاول مرة أخرى لاحقًا.'; e.target.value = ''; return; }
+  msg.textContent = 'جارِ رفع الصور…';
+  try {
+    for (const file of files) {
+      const url = await uploadImage(client, file);
+      if (!formImages.includes(url)) formImages.push(url);
+      renderFormImages();
+    }
+    msg.textContent = `تم رفع ${files.length} صورة.`;
+  } catch (ex) {
+    msg.textContent = ex.message;
+  }
+  e.target.value = '';
 });
 
 async function uploadImage(client, file) {
@@ -199,20 +281,24 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
   const msg = document.getElementById('uploadMsg');
   msg.textContent = '';
   try {
-    let images = String(f.get('images') || '').split('\n').map((s) => s.trim()).filter(Boolean);
-    const file = document.getElementById('imageFile').files[0];
-    if (file) {
-      msg.textContent = 'جارِ رفع الصورة…';
-      const url = await uploadImage(client, file);
-      images.unshift(url);
-      msg.textContent = 'تم رفع الصورة.';
-    }
+    const urlImages = String(f.get('images') || '').split('\n').map((s) => s.trim()).filter(Boolean);
+    const images = formImages.slice();
+    for (const u of urlImages) if (!images.includes(u)) images.push(u);
     const name = String(f.get('name') || '').trim();
     const price = Number(f.get('price'));
-    const size = String(f.get('size') || '').trim();
+    const lengthRaw = String(f.get('length_cm') || '').trim();
+    const widthRaw = String(f.get('width_cm') || '').trim();
+    let size = '';
+    if (lengthRaw || widthRaw) {
+      if (!(Number(lengthRaw) > 0) || !(Number(widthRaw) > 0)) throw new Error('الطول والعرض لازم يكونوا أرقام أكبر من صفر، واملاهم مع بعض.');
+      size = `${lengthRaw} × ${widthRaw} سم`;
+    } else if (editingId && originalSize) {
+      size = originalSize;
+    } else {
+      throw new Error('المقاس مطلوب: املا الطول والعرض.');
+    }
     if (!name) throw new Error('الاسم مطلوب.');
     if (!(price > 0)) throw new Error('السعر لازم يكون رقم أكبر من صفر.');
-    if (!size) throw new Error('المقاس مطلوب.');
     const payload = {
       name,
       price,
@@ -233,7 +319,7 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
       console.error('Failed to save product:', error);
       throw new Error('تعذّر حفظ المنتج، حاول مرة أخرى.');
     }
-    document.getElementById('cancelEdit').click();
+    hideForm();
     await loadProducts();
   } catch (ex) {
     msg.textContent = ex.message;

@@ -41,7 +41,8 @@ async function loadSettings() {
   }
   document.getElementById('headerWa').href = `https://wa.me/${whatsappNumber}`;
   document.getElementById('footerWa').href = `https://wa.me/${whatsappNumber}`;
-  document.getElementById('footerWa').textContent = '0' + whatsappNumber.replace(/^20/, '');
+  const footerNum = document.getElementById('footerWaNumber');
+  if (footerNum) footerNum.textContent = '0' + whatsappNumber.replace(/^20/, '');
 }
 
 async function loadAllProducts() {
@@ -167,7 +168,7 @@ function openProduct(id) {
     const f = new FormData(e.target);
     const total = p.price * qty;
     const lines = [
-      'طلب جديد من موقع المرايات 🪞',
+      'طلب جديد من wameed 🪞',
       `المنتج: ${p.name}`,
       `المقاس: ${p.size}`,
       `الشكل: ${p.shape} — الإطار: ${p.frame}`,
