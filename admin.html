@@ -12,7 +12,10 @@
 <main class="wrap">
   <div class="admin-top">
     <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spark" d="M12 1l2.2 7.8L22 11l-7.8 2.2L12 21l-2.2-7.8L2 11l7.8-2.2z"/><path class="spark-sm" d="M19 1.5l.7 1.9 1.9.7-1.9.7L19 6.7l-.7-1.9-1.9-.7 1.9-.7z"/></svg><span dir="ltr">wameed</span></a>
-    <a class="view-site" href="/" target="_blank" rel="noopener">عرض الموقع ↗</a>
+    <div class="admin-actions">
+      <button type="button" id="themeBtn" class="secondary">الوضع الليلي</button>
+      <a class="view-site" href="/" target="_blank" rel="noopener">عرض الموقع ↗</a>
+    </div>
   </div>
   <h1>لوحة تحكم الأدمن</h1>
   <p class="muted">إدارة المنتجات وإعدادات التواصل الخاصة بالمتجر.</p>
@@ -33,66 +36,77 @@
       <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
     </div>
 
-    <section class="card">
-      <h2>إعدادات واتساب</h2>
-      <form id="settingsForm">
-        <label>رقم الواتساب (بالكود الدولي، من غير +)
-          <input name="whatsapp_number" required inputmode="numeric" placeholder="201080908274">
-        </label>
-        <button type="submit">حفظ الرقم</button>
-        <span id="settingsMsg"></span>
-      </form>
-      <button type="button" class="secondary" id="ratesBtn">أسعار التوصيل ←</button>
-    </section>
+    <div class="tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+      <button type="button" class="tab active" data-tab="products" role="tab" aria-selected="true">المنتجات</button>
+      <button type="button" class="tab" data-tab="rates" role="tab" aria-selected="false">أسعار التوصيل</button>
+      <button type="button" class="tab" data-tab="whatsapp" role="tab" aria-selected="false">رقم الواتساب</button>
+    </div>
 
-    <section class="card" id="ratesCard" hidden>
-      <h2>أسعار التوصيل</h2>
-      <p class="muted">سعر التوصيل لكل محافظة بالجنيه، وبيتضاف على إجمالي الطلب في فورم الطلب.</p>
-      <div class="rates-grid" id="ratesGrid"></div>
-      <div class="form-actions">
-        <button type="button" id="ratesSaveBtn">حفظ الأسعار</button>
-        <span id="ratesMsg"></span>
-      </div>
-    </section>
+    <div class="panel" id="panel-products" role="tabpanel">
+      <section class="card" id="formCard" hidden>
+        <h2 id="formTitle">إضافة مراية جديدة</h2>
+        <form id="productForm">
+          <input type="hidden" name="id">
+          <label>الاسم <input name="name" required></label>
+          <label>السعر (جنيه) <input name="price" type="number" min="1" step="0.01" required></label>
+          <div class="size-row">
+            <label>الطول (سم) <input name="length_cm" type="number" min="1" step="0.1" inputmode="decimal" placeholder="120"></label>
+            <label>العرض (سم) <input name="width_cm" type="number" min="1" step="0.1" inputmode="decimal" placeholder="80"></label>
+          </div>
+          <p class="muted size-preview">هيتعرض كـ: <strong id="sizePreview">—</strong></p>
+          <label>الشكل <input name="shape" placeholder="قوس / دائرية / مستطيلة"></label>
+          <label>الإطار <input name="frame" placeholder="ذهبي / خشب / بدون إطار"></label>
+          <label>التصنيف <input name="category" placeholder="قوس"></label>
+          <label>الوصف <textarea name="description" rows="3"></textarea></label>
+          <label>روابط الصور (رابط في كل سطر)
+            <textarea name="images" rows="3" dir="ltr" placeholder="https://..."></textarea>
+          </label>
+          <label>أو ارفع صور من جهازك (jpg / png / webp / gif، لحد 5 ميجا للصورة، تقدر تختار أكتر من صورة)
+            <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+          </label>
+          <div id="formImages" class="form-images"></div>
+          <p class="muted">أول صورة في القايمة هي اللي بتظهر في صفحة المنتجات، ودوس «خليها الرئيسية» على أي صورة عشان تبقى هي الظاهرة.</p>
+          <p class="muted" id="uploadMsg"></p>
+          <div class="form-actions">
+            <button type="submit" id="saveBtn">إضافة المنتج</button>
+            <button type="button" id="cancelEdit" class="secondary">إلغاء</button>
+          </div>
+        </form>
+      </section>
 
-    <section class="card" id="formCard" hidden>
-      <h2 id="formTitle">إضافة مراية جديدة</h2>
-      <form id="productForm">
-        <input type="hidden" name="id">
-        <label>الاسم <input name="name" required></label>
-        <label>السعر (جنيه) <input name="price" type="number" min="1" step="0.01" required></label>
-        <div class="size-row">
-          <label>الطول (سم) <input name="length_cm" type="number" min="1" step="0.1" inputmode="decimal" placeholder="120"></label>
-          <label>العرض (سم) <input name="width_cm" type="number" min="1" step="0.1" inputmode="decimal" placeholder="80"></label>
+      <section class="card">
+        <div class="list-head">
+          <h2>المنتجات (<span id="count">0</span>)</h2>
+          <button type="button" id="addBtn">+ إضافة منتج</button>
         </div>
-        <p class="muted size-preview">هيتعرض كـ: <strong id="sizePreview">—</strong></p>
-        <label>الشكل <input name="shape" placeholder="قوس / دائرية / مستطيلة"></label>
-        <label>الإطار <input name="frame" placeholder="ذهبي / خشب / بدون إطار"></label>
-        <label>التصنيف <input name="category" placeholder="قوس"></label>
-        <label>الوصف <textarea name="description" rows="3"></textarea></label>
-        <label>روابط الصور (رابط في كل سطر)
-          <textarea name="images" rows="3" dir="ltr" placeholder="https://..."></textarea>
-        </label>
-        <label>أو ارفع صور من جهازك (jpg / png / webp / gif، لحد 5 ميجا للصورة، تقدر تختار أكتر من صورة)
-          <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-        </label>
-        <div id="formImages" class="form-images"></div>
-        <p class="muted">أول صورة في القايمة هي اللي بتظهر في صفحة المنتجات، ودوس «خليها الرئيسية» على أي صورة عشان تبقى هي الظاهرة.</p>
-        <p class="muted" id="uploadMsg"></p>
+        <div id="list"></div>
+      </section>
+    </div>
+
+    <div class="panel" id="panel-rates" role="tabpanel" hidden>
+      <section class="card">
+        <h2>أسعار التوصيل</h2>
+        <p class="muted">سعر التوصيل لكل محافظة بالجنيه، وبيتضاف على إجمالي الطلب في فورم الطلب.</p>
+        <div class="rates-grid" id="ratesGrid"></div>
         <div class="form-actions">
-          <button type="submit" id="saveBtn">إضافة المنتج</button>
-          <button type="button" id="cancelEdit" class="secondary">إلغاء</button>
+          <button type="button" id="ratesSaveBtn">حفظ الأسعار</button>
+          <span id="ratesMsg"></span>
         </div>
-      </form>
-    </section>
+      </section>
+    </div>
 
-    <section class="card">
-      <div class="list-head">
-        <h2>المنتجات (<span id="count">0</span>)</h2>
-        <button type="button" id="addBtn">+ إضافة منتج</button>
-      </div>
-      <div id="list"></div>
-    </section>
+    <div class="panel" id="panel-whatsapp" role="tabpanel" hidden>
+      <section class="card">
+        <h2>إعدادات واتساب</h2>
+        <form id="settingsForm">
+          <label>رقم الواتساب (بالكود الدولي، من غير +)
+            <input name="whatsapp_number" required inputmode="numeric" placeholder="201080908274">
+          </label>
+          <button type="submit">حفظ الرقم</button>
+          <span id="settingsMsg"></span>
+        </form>
+      </section>
+    </div>
   </section>
 </main>
 <script src="/config.js"></script>

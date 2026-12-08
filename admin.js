@@ -18,6 +18,26 @@ function getSupabase() {
   return supabaseClient;
 }
 
+// Dark mode toggle, remembered on this device.
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  themeBtn.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  try { localStorage.setItem('wameed-admin-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+}
+try { applyTheme(localStorage.getItem('wameed-admin-theme') === 'dark'); } catch (e) { applyTheme(false); }
+themeBtn.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
+
+// Tabs: products / delivery rates / WhatsApp number.
+document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((t) => {
+    const active = t === tab;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'panel-' + tab.dataset.tab; });
+}));
+
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -92,12 +112,6 @@ function buildRatesEditor() {
     return `<label>${g} <input type="number" min="0" step="1" inputmode="numeric" data-gov="${g}" value="${val}"></label>`;
   }).join('');
 }
-
-document.getElementById('ratesBtn').addEventListener('click', () => {
-  const card = document.getElementById('ratesCard');
-  card.hidden = false;
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
 
 document.getElementById('ratesSaveBtn').addEventListener('click', async () => {
   const msg = document.getElementById('ratesMsg');
