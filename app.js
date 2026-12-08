@@ -20,6 +20,16 @@ const isProductsPage = /(^|\/)products(\.html)?$/.test(location.pathname) || !!d
 
 const fmt = (n) => Number(n).toLocaleString('ar-EG') + ' جنيه';
 
+// Dark mode toggle, remembered on this device (shared with the admin page).
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  if (themeBtn) themeBtn.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  try { localStorage.setItem('wameed-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+}
+applyTheme(document.documentElement.classList.contains('dark'));
+if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
 function getSupabase() {
   if (supabaseClient) return supabaseClient;
   const cfg = window.SUPABASE_CONFIG || {};

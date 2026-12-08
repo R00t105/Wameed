@@ -5,14 +5,14 @@
   --btn-bg:#241a12; --btn-text:#fff; --btn-secondary-bg:#eee7da;
   --hover:#faf5ec; --danger:#b00020; --green:#1f7a4d; --green-dark:#16603d;
 }
-body.dark{
+html.dark{
   --bg:#161210; --card:#221c19; --ink:#f2e9dd; --muted:#b8a894;
   --line:#3a322c; --input-border:#4a4038; --input-bg:#2a2320;
   --btn-bg:#e8dcc9; --btn-text:#161210; --btn-secondary-bg:#332a24;
   --hover:#2e2721; --danger:#ff9e99;
   color-scheme:dark;
 }
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);color-scheme:light}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 .brand{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:900;font-size:20px;color:var(--ink)}
 .brand svg{width:22px;height:22px;flex:none}
 .brand .spark{fill:#c89b3c}

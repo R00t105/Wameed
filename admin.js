@@ -18,15 +18,15 @@ function getSupabase() {
   return supabaseClient;
 }
 
-// Dark mode toggle, remembered on this device.
+// Dark mode toggle, remembered on this device (shared with the storefront).
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme(dark) {
-  document.body.classList.toggle('dark', dark);
+  document.documentElement.classList.toggle('dark', dark);
   themeBtn.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
-  try { localStorage.setItem('wameed-admin-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+  try { localStorage.setItem('wameed-theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
 }
-try { applyTheme(localStorage.getItem('wameed-admin-theme') === 'dark'); } catch (e) { applyTheme(false); }
-themeBtn.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark')));
+applyTheme(document.documentElement.classList.contains('dark'));
+themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
 // Tabs: products / delivery rates / WhatsApp number.
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
