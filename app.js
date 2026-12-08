@@ -124,8 +124,7 @@ function render(list) {
   document.getElementById('empty').hidden = list.length > 0;
   grid.innerHTML = list.map((p) => `
     <article class="card" data-id="${p.id}" tabindex="0">
-      <img src="${escapeHtml(p.images[0] || '')}" alt="${escapeHtml(p.name)}" loading="lazy"
-           onerror="this.src='https://placehold.co/800x600?text=Mirror'">
+      <div class="img-frame"><img class="img-blur" src="${escapeHtml(p.images[0] || '')}" alt="" aria-hidden="true" loading="lazy" onerror="this.style.display='none'"><img class="img-main" src="${escapeHtml(p.images[0] || '')}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='https://placehold.co/800x600?text=Mirror'"></div>
       <div class="card-body">
         <span class="badge">${escapeHtml(p.category)}</span>
         <h3>${escapeHtml(p.name)}</h3>
@@ -192,8 +191,8 @@ function openProduct(id) {
   const body = document.getElementById('modalBody');
   const images = p.images.length ? p.images : ['https://placehold.co/800x600?text=Mirror'];
   body.innerHTML = `
-    <div class="gallery"><img id="mainImg" src="${escapeHtml(images[0])}" alt="${escapeHtml(p.name)}"></div>
-    <div class="thumbs">${images.map((src, i) => `<img src="${escapeHtml(src)}" data-i="${i}" class="${i === 0 ? 'active' : ''}" alt="صورة ${i + 1}">`).join('')}</div>
+    <div class="gallery"><div class="img-frame"><img class="img-blur" id="mainBlur" src="${escapeHtml(images[0])}" alt="" aria-hidden="true"><img class="img-main" id="mainImg" src="${escapeHtml(images[0])}" alt="${escapeHtml(p.name)}"></div></div>
+    <div class="thumbs">${images.map((src, i) => `<span class="img-frame${i === 0 ? ' active' : ''}" data-i="${i}"><img class="img-blur" src="${escapeHtml(src)}" alt="" aria-hidden="true"><img class="img-main" src="${escapeHtml(src)}" alt="صورة ${i + 1}"></span>`).join('')}</div>
     <h2>${escapeHtml(p.name)}</h2>
     <p class="price">${fmt(p.price)}</p>
     <div class="specs">
@@ -244,9 +243,11 @@ function openProduct(id) {
   updateTotal();
   document.getElementById('qtyMinus').onclick = () => { if (qty > 1) qty--; updateTotal(); };
   document.getElementById('qtyPlus').onclick = () => { qty++; updateTotal(); };
-  body.querySelectorAll('.thumbs img').forEach((t) => t.addEventListener('click', () => {
-    document.getElementById('mainImg').src = t.src;
-    body.querySelectorAll('.thumbs img').forEach((x) => x.classList.remove('active'));
+  body.querySelectorAll('.thumbs .img-frame').forEach((t) => t.addEventListener('click', () => {
+    const src = t.querySelector('.img-main').src;
+    document.getElementById('mainImg').src = src;
+    document.getElementById('mainBlur').src = src;
+    body.querySelectorAll('.thumbs .img-frame').forEach((x) => x.classList.remove('active'));
     t.classList.add('active');
   }));
   document.getElementById('orderForm').addEventListener('submit', (e) => {
