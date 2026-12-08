@@ -37,14 +37,22 @@ h1 span{color:var(--gold)}
 .mirror.wave{right:0;top:38%;width:32%;aspect-ratio:3/4;border-radius:46% 54% 52% 48% / 58% 56% 44% 42%;border-width:5px;transform:rotate(5deg);z-index:3}
 .hero-art .tag{position:absolute;left:2%;top:10%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.10);padding:8px 14px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;z-index:4}
 .hero-art .tag i{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;max-width:1100px;margin:0 auto;padding:4px 20px}
+.divider span{display:block;height:1px;width:110px;background:var(--line)}
+.divider svg{width:14px;height:14px;fill:var(--gold);flex:none;opacity:.85}
 .catalog,.why,.howto{max-width:1100px;margin:0 auto;padding:36px 20px}
 .section-head h2,.why h2,.howto h2{font-size:32px;margin:0 0 6px}
 .section-head p,.why p{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
 #search{flex:1;min-width:220px;padding:12px 16px;border:1.5px solid var(--line);border-radius:999px;font-size:16px;background:#fff}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1.5px solid var(--line);background:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700}
-.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filter-dropdown{position:relative}
+.filter-btn{border:1.5px solid var(--line);background:#fff;padding:12px 18px;border-radius:999px;cursor:pointer;font-weight:700;font-size:16px;font-family:inherit;color:var(--ink)}
+.filter-panel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 34px rgba(0,0,0,.14);padding:10px;min-width:210px;z-index:30;max-height:300px;overflow:auto}
+.filter-panel[hidden]{display:none}
+.filter-panel label{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:600}
+.filter-panel label:hover{background:#faf5ec}
+.filter-panel input[type=checkbox]{width:auto;padding:0;accent-color:var(--green)}
+.filter-clear{display:block;width:100%;border:0;background:#faf5ec;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:800;font-family:inherit;font-size:15px;text-align:start;margin-bottom:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:start}
 .card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,0,0,.12)}

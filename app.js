@@ -2,7 +2,7 @@
 let products = [];
 let allProducts = [];
 let whatsappNumber = '201080908274';
-let activeCategory = '';
+let selectedShapes = new Set();
 let supabaseClient = null;
 const DEFAULT_EMPTY_TEXT = 'مفيش مرايات مطابقة لبحثك دلوقتي، جرّب كلمة تانية.';
 const HOME_LIMIT = 3;
@@ -71,7 +71,9 @@ function loadProducts() {
   const searchEl = document.getElementById('search');
   const search = searchEl ? searchEl.value.trim().toLowerCase() : '';
   let list = allProducts.slice();
-  if (activeCategory) list = list.filter((p) => p.category === activeCategory);
+  if (selectedShapes.size) {
+    list = list.filter((p) => selectedShapes.has(p.shape || p.category));
+  }
   if (search) {
     list = list.filter((p) =>
       [p.name, p.description, p.size, p.shape, p.frame, p.category]
@@ -109,21 +111,45 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function loadCategories() {
-  const chips = document.getElementById('chips');
-  if (!chips) return;
-  const cats = [...new Set(allProducts.map((p) => p.category).filter(Boolean))];
+function buildShapeFilter() {
+  const panel = document.getElementById('filterPanel');
+  const btn = document.getElementById('filterBtn');
+  if (!panel || !btn) return;
+  const shapes = [...new Set(allProducts.map((p) => p.shape || p.category).filter(Boolean))];
   const wanted = new URLSearchParams(location.search).get('cat') || '';
-  if (wanted && cats.includes(wanted)) activeCategory = wanted;
-  chips.innerHTML = `<button class="chip${activeCategory ? '' : ' active'}" data-cat="">الكل</button>` +
-    cats.map((c) => `<button class="chip${c === activeCategory ? ' active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
-  chips.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
-    chips.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
-    b.classList.add('active');
-    activeCategory = b.dataset.cat;
+  if (wanted && shapes.includes(wanted)) selectedShapes.add(wanted);
+  panel.innerHTML = '<button type="button" class="filter-clear" id="filterClear">الكل</button>' +
+    shapes.map((s) => `<label><input type="checkbox" value="${escapeHtml(s)}"${selectedShapes.has(s) ? ' checked' : ''}> ${escapeHtml(s)}</label>`).join('');
+  const updateLabel = () => {
+    const sel = [...selectedShapes];
+    btn.textContent = sel.length === 0 ? 'الشكل: الكل ▾'
+      : (sel.length <= 2 ? `الشكل: ${sel.join('، ')} ▾` : `الشكل: ${sel.length} أشكال مختارة ▾`);
+  };
+  updateLabel();
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = panel.hidden;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#filterDropdown')) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+  panel.querySelectorAll('input[type=checkbox]').forEach((cb) => cb.addEventListener('change', () => {
+    if (cb.checked) selectedShapes.add(cb.value); else selectedShapes.delete(cb.value);
+    updateLabel();
     loadProducts();
   }));
-  if (activeCategory) loadProducts();
+  document.getElementById('filterClear').addEventListener('click', () => {
+    selectedShapes.clear();
+    panel.querySelectorAll('input[type=checkbox]').forEach((cb) => { cb.checked = false; });
+    updateLabel();
+    loadProducts();
+  });
+  if (selectedShapes.size) loadProducts();
 }
 
 function openProduct(id) {
@@ -204,5 +230,5 @@ if (searchEl) searchEl.addEventListener('input', () => loadProducts());
 (async () => {
   await loadSettings();
   await loadAllProducts();
-  loadCategories();
+  buildShapeFilter();
 })();
